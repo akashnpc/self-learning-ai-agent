@@ -1,0 +1,19 @@
+# Render Blueprint: deploys the FastAPI backend. The React frontend is deployed separately (Vercel)
+# with VITE_API_URL set to this service's URL.
+# Note: the free plan has no persistent disk, so the SQLite database resets on every deploy/restart.
+services:
+  - type: web
+    name: self-learning-agent-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:get_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: GROQ_API_KEY
+        sync: false   # https://console.groq.com/keys
+      - key: CORS_ORIGINS
+        sync: false   # the deployed frontend URL, e.g. https://your-agent.vercel.app
