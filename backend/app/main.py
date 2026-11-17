@@ -7,6 +7,7 @@ import uuid
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.access import install_access_gate
 from app.agent.runner import AgentRunner
 from app.api import content, insights, memories, tasks
 from app.config import Settings, get_settings
@@ -47,11 +48,13 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     )
     app.state.services = AppState(settings, db, llm, registry, knowledge_base, runner)
 
+    # Installed before CORS so CORS wraps it: 401/429 responses still carry CORS headers.
+    install_access_gate(app, settings)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "X-Access-Password"],
     )
 
     @app.middleware("http")

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
-import { api } from "./api.js";
+import { api, hasAccessPassword, setUnauthorizedHandler } from "./api.js";
+import AccessGate from "./components/AccessGate.jsx";
 import TaskPage from "./pages/TaskPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import MemoryPage from "./pages/MemoryPage.jsx";
@@ -18,10 +19,32 @@ const NAV = [
 export default function App() {
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState(null);
+  // "checking" until we know whether the backend wants a password; then "locked" or "open".
+  const [access, setAccess] = useState("checking");
 
   useEffect(() => {
-    api.health().then(setHealth).catch((e) => setHealthError(e.message));
+    setUnauthorizedHandler(() => setAccess("locked")); // e.g. the password was changed on the server
+    api
+      .health()
+      .then(async (h) => {
+        setHealth(h);
+        if (!h.access_required) return setAccess("open");
+        if (!hasAccessPassword()) return setAccess("locked");
+        try {
+          await api.tools();
+          setAccess("open");
+        } catch {
+          setAccess("locked");
+        }
+      })
+      .catch((e) => {
+        setHealthError(e.message);
+        setAccess("open"); // show the app shell with the offline notice
+      });
   }, []);
+
+  if (access === "checking") return <p style={{ padding: 24 }}>Loading…</p>;
+  if (access === "locked") return <AccessGate onUnlock={() => setAccess("open")} />;
 
   return (
     <div className="app">

@@ -23,6 +23,7 @@ def health(state: Annotated[AppState, Depends(get_state)]):
         "status": "ok",
         "llm_configured": state.llm.configured,
         "model": state.settings.groq_model if state.llm.configured else None,
+        "access_required": bool(state.settings.access_password),
         "limits": {
             "max_task_chars": state.settings.max_task_chars,
             "max_plan_steps": state.settings.max_plan_steps,

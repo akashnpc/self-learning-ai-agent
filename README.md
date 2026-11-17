@@ -205,6 +205,10 @@ python -m app.evaluation.run --ids calc_basic,docs_lead --min-pass-rate 0.8
 
 Cases (`backend/app/evaluation/dataset.json`) check status, required tools, forbidden tools, answer regexes and that secrets are not stored. They run against an isolated temporary database, so your data is untouched, and results appear on the **Insights** page. Re-run after changing prompts, tools or the model to compare pass rate, tool-selection accuracy, average LLM calls and latency.
 
+## Access password (for deployments)
+
+Set `ACCESS_PASSWORD` in `backend/.env` (or as an environment variable on your host) to require a shared password for every `/api` route except `/api/health`. The UI then shows an unlock screen and sends the password in the `X-Access-Password` header. The comparison is constant-time, and 10 wrong guesses from one client within 5 minutes return `429`. **Always set it on a public deployment**, otherwise anyone can spend your LLM quota. It is a single shared secret over HTTPS, not per-user authentication.
+
 ## Security notes
 
 * No arbitrary code or shell execution; the calculator walks a whitelisted AST; the knowledge base is addressed by id, never by path.
@@ -216,7 +220,7 @@ Cases (`backend/app/evaluation/dataset.json`) check status, required tools, forb
 ## Limitations and future improvements
 
 * **Not verified against the live Groq API in this repository's build environment** (no key was available): the client follows Groq's documented OpenAI-compatible JSON-mode API and is tested against a mocked transport. Run the live evaluation once with your key to confirm results for your chosen model.
-* Single-user and unauthenticated by design (bind to localhost). Add auth before exposing it.
+* Single-user by design. There are no accounts; instead an optional **shared access password** (`ACCESS_PASSWORD`, see below) protects the whole API. Leave it empty only when running on localhost.
 * Retrieval is lexical (BM25), not semantic; embeddings would improve recall.
 * Memory re-ranking is a simple +1/−1 signal per rated task and cannot tell *why* a task went badly.
 * Tasks run in-process; a task interrupted by a server restart stays `running`. A job queue would fix this.

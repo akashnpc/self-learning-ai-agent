@@ -10,12 +10,39 @@ export class ApiError extends Error {
   }
 }
 
+// Optional shared access password (backend ACCESS_PASSWORD). Kept in localStorage so a refresh
+// doesn't ask again; storage can be unavailable (private mode), so every access is guarded.
+let accessPassword = "";
+try {
+  accessPassword = localStorage.getItem("access_password") ?? "";
+} catch {
+  /* storage unavailable */
+}
+let onUnauthorized = null;
+
+export function setAccessPassword(value) {
+  accessPassword = value;
+  try {
+    if (value) localStorage.setItem("access_password", value);
+    else localStorage.removeItem("access_password");
+  } catch {
+    /* ignore */
+  }
+}
+export const hasAccessPassword = () => Boolean(accessPassword);
+export const setUnauthorizedHandler = (fn) => {
+  onUnauthorized = fn;
+};
+
 async function request(path, { method = "GET", body, form } = {}) {
   let res;
   try {
+    const headers = {};
+    if (body) headers["Content-Type"] = "application/json";
+    if (accessPassword) headers["X-Access-Password"] = accessPassword;
     res = await fetch(BASE + path, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
+      headers,
       body: body ? JSON.stringify(body) : form,
     });
   } catch {
@@ -23,6 +50,7 @@ async function request(path, { method = "GET", body, form } = {}) {
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
+  if (res.status === 401 && data?.error?.code === "unauthorized") onUnauthorized?.();
   if (!res.ok) {
     const err = data?.error;
     const detail = err?.details?.map((d) => `${d.field}: ${d.message}`).join("; ");

@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     # Server
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     log_level: str = "INFO"
+    # Optional shared password protecting every /api route except /api/health (see app/access.py).
+    # Leave empty for local use; set it on any deployment reachable from the internet.
+    access_password: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:
