@@ -1,0 +1,23 @@
+# Secrets and local state
+.env
+*.db
+*.db-wal
+*.db-shm
+backend/data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
