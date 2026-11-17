@@ -163,7 +163,7 @@ pip install -r requirements-dev.txt
 copy .env.example .env          # macOS/Linux: cp .env.example .env
 ```
 
-Open `backend/.env` and set `GROQ_API_KEY=<your key>`. Optional: `GROQ_MODEL` (default `llama-3.3-70b-versatile`), `MAX_PLAN_STEPS`, `MAX_STEP_RETRIES`, `MAX_LLM_CALLS_PER_TASK`, `TASK_TIMEOUT_SECONDS`, `CORS_ORIGINS`, `DATABASE_PATH`. `.env` is git-ignored; never commit it. Without a key everything except running tasks works, and the UI tells you what to do.
+Open `backend/.env` and set `GROQ_API_KEY=<your key>`. Optional: `GROQ_MODEL` (default `openai/gpt-oss-120b`; Groq retires models, see <https://console.groq.com/docs/models>), `MAX_PLAN_STEPS`, `MAX_STEP_RETRIES`, `MAX_LLM_CALLS_PER_TASK`, `TASK_TIMEOUT_SECONDS`, `CORS_ORIGINS`, `DATABASE_PATH`. `.env` is git-ignored; never commit it. Without a key everything except running tasks works, and the UI tells you what to do.
 
 **3. Start the backend** (database + migrations are created automatically on first start)
 

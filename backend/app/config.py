@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     # LLM provider
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"  # Groq retires models; see console.groq.com/docs/models
     groq_base_url: str = "https://api.groq.com/openai/v1"
     llm_timeout_seconds: float = 30.0
     llm_max_retries: int = 3
